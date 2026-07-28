@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Ideia {
+  id                       Int             @id @default(autoincrement())
+  reAutor                  String          @map("re_autor") @db.VarChar(20)
+  oQuePodeSerMelhorado     String          @map("o_que_pode_ser_melhorado") @db.Text
+  comoEFeitoHoje           String          @map("como_e_feito_hoje") @db.Text
+  comoPodeSerMelhorado     String          @map("como_pode_ser_melhorado") @db.Text
+  qualBeneficio            String          @map("qual_beneficio") @db.Text
+  dataRegistro             DateTime        @map("data_registro") @db.Date
+  createdAt                DateTime        @default(now()) @map("created_at")
+  updatedAt                DateTime        @updatedAt @map("updated_at")
+  observacoes              Observacao[]
+  classificacao            Classificacao?
+
+  @@map("ideias")
+}
+
+model Observacao {
+  id                     Int      @id @default(autoincrement())
+  ideiaId                Int      @map("ideia_id")
+  dataObservacao         DateTime @map("data_observacao") @db.Date
+  observacao             String   @db.Text
+  reResponsavelAvaliacao String   @map("re_responsavel_avaliacao") @db.VarChar(20)
+  createdAt              DateTime @default(now()) @map("created_at")
+  ideia                  Ideia    @relation(fields: [ideiaId], references: [id], onDelete: Restrict)
+
+  @@index([ideiaId], map: "idx_observacoes_ideia_id")
+  @@map("observacoes")
+}
+
+model Classificacao {
+  id                           Int                    @id @default(autoincrement())
+  ideiaId                      Int                    @unique @map("ideia_id")
+  dataClassificacao            DateTime               @map("data_classificacao") @db.Date
+  resultado                    ResultadoClassificacao
+  parecer                      String                 @db.Text
+  reResponsavelClassificacao   String                 @map("re_responsavel_classificacao") @db.VarChar(20)
+  createdAt                    DateTime               @default(now()) @map("created_at")
+  ideia                        Ideia                  @relation(fields: [ideiaId], references: [id], onDelete: Restrict)
+
+  @@map("classificacoes")
+}
+
+enum ResultadoClassificacao {
+  CANCELADA
+  IMPLANTADA
+}
